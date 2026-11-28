@@ -18,6 +18,12 @@
       "prompt": "The wireframe is settled. Build the clickable prototype from it with a mobile variant and a booking modal.",
       "expected_output": "Summarizes keep/later/dropped, asks for OK, then starts a separate session with a self-contained brief (data file path, kept/later/excluded blocks, pages and modals map, constraints, acceptance checklist, report artifact URL); does not build it in this session or touch the app repo.",
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "I left comments on the wireframe and the workflow map. Please adjust the design according to them.",
+      "expected_output": "Reads saved state and comments first; keeps a copy of the old page and state; applies only the commented changes and replies in the threads without resolving; writes comments.json with the change per comment; runs templates/shoot.mjs on the old page and state; appends one entry (annotated and plain screenshots, comment/change table) to the version log doc, creating it on the first round; tells the user the log link.",
+      "files": []
     }
   ]
 }

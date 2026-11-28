@@ -33,7 +33,7 @@
   function closeOverlay() { overlays.pop(); render(); }
 
   function blockNode(b) {
-    var n = el("div", "pb" + (b.later ? " later" : ""));
+    var n = el("div", "pb" + (b.later ? " later" : "")); if (b.id) n.dataset.id = b.id;
     n.style.left = b.x + "px"; n.style.top = b.y + "px"; n.style.width = b.w + "px"; n.style.height = b.h + "px";
     if (b.later) {
       var l = el("div", "lt"); l.appendChild(el("b", null, T.later + (b.phase ? " · " + b.phase : ""))); l.appendChild(el("span", null, b.title || "")); l.appendChild(el("small", null, T.placeholder)); n.appendChild(l);
