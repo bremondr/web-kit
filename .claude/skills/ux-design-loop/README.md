@@ -38,6 +38,7 @@ You can give it anything, none of it required: an idea in words, a process, issu
 | Park a block | Drag it below the screen area, or press `p`. Parking only means "not on this screen"; it is independent of the decision. |
 | Set the phase | Pick it in the side panel. The phases panel holds each phase's label and tracker milestone. |
 | Leave a note | Type in the side panel. |
+| Add something that is missing | Open **Add element** in the side panel, pick a blank block or a preset (button, form, table, list, card, text), fill in title, tag, phase, description and question, and press **Add to this screen**. It lands on the current screen and behaves like any block; **Delete this element** removes it. Claude sees it when it reads your state. |
 | Keep a version | Name it and press **Save snapshot**. You can restore it later. |
 
 Decisions, positions, notes and phases save by themselves (the status line says where). Claude can read them from the artifact's database.
