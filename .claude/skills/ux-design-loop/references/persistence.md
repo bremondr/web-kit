@@ -13,7 +13,7 @@ Read it every time the user says they moved, decided or noted something; the pag
 
 ## Interpreting
 
-Group by tab: decisions (`d`), notes (`n`), phase overrides (`p`, else the block's own `phase`), parked (`y + h/2 >= viewport h`), moved/resized (compare with `g` in your data). Report this back to the user in a short table and state assumptions. If their words do not match the data (wrong step number, a block that does not exist on that tab), resolve via the saved decisions and say what you assumed.
+Group by tab, plus blocks the user added in the page (`added`, see below): decisions (`d`), notes (`n`), phase overrides (`p`, else the block's own `phase`), parked (`y + h/2 >= viewport h`), moved/resized (compare with `g` in your data). Report this back to the user in a short table and state assumptions. If their words do not match the data (wrong step number, a block that does not exist on that tab), resolve via the saved decisions and say what you assumed.
 
 ## Writing (only when you must change saved state)
 
@@ -24,9 +24,15 @@ Needed when blocks are merged/removed/restored or the user asks you to set decis
 - Restoring a block you removed by mistake: write back its old id with its last saved geometry/decision/note (find it in a snapshot or in what you read earlier).
 - Never write defaults over the user's positions; never reset `d` or `n` of blocks you did not change.
 
+## Elements added in the page
+
+The wireframe has an **Add element** panel. Each added element is saved in `added` (not in the data file): `{ id, s, title, tag, phase, desc, q, pre, g }`, with `id` `new-<n>`, `s` the tab id, `pre` one of `blank button form table list card text`, `g` the start geometry. Its position, decision, note and phase are in `els` under the same id like any block. The page rebuilds the mock body from `pre`; no HTML is stored.
+
+To keep an added element permanently, put a block with a stable id into the data (new id, not `new-<n>`), write its `els` entry under that id, and delete the `new-<n>` entries from `els` and `added` in one pinned `update`. If you leave an `added` entry whose id is now a normal block, the page ignores it. Deleting the entry from `added` removes the element for the user on their next refresh.
+
 ## Snapshots
 
-The "Save snapshot" button stores `{name, at, els, phases}` in `<kind>/snapshots`. Use them to compare rounds ("what changed since v2?") and to restore after a bad revision. Before a big revision, ask the user to save a snapshot or write one yourself (`update` the snapshots doc with the list plus the new entry, pinned).
+The "Save snapshot" button stores `{name, at, els, phases}` (added elements are not in snapshots; restoring leaves them where they are) in `<kind>/snapshots`. Use them to compare rounds ("what changed since v2?") and to restore after a bad revision. Before a big revision, ask the user to save a snapshot or write one yourself (`update` the snapshots doc with the list plus the new entry, pinned).
 
 ## After republishing
 

@@ -53,3 +53,7 @@
 .snapadd { display: flex; gap: 6px; }
 .snaprow { display: flex; gap: 8px; justify-content: space-between; align-items: center; font-size: 12.5px; margin-top: 6px; }
 .mini { font-size: 11px; padding: 1px 6px; }
+#adddet summary { cursor: pointer; font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+#addform { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+#addform textarea { min-height: 48px; }
+.blk.added .bh .t::before { content: "+ "; }
