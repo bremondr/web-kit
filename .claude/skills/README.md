@@ -6,6 +6,7 @@ Skills that web-kit's sessions and projects share. A skill is a folder with a `S
 | --- | --- |
 | [`localize`](localize/SKILL.md) | Translates a static web app or a module (Czech first), with a review of every text by the owner. |
 | [`ux-design-loop`](ux-design-loop/README.md) | Designs a feature with published Artifacts: workflow map, draggable wireframes, prototype brief. |
+| [`flight-ticket-import`](flight-ticket-import/SKILL.md) | The owner's personal skill, unrelated to web-kit: turns flight bookings into a calendar `.ics` and myFlightradar24 entries. Kept here as a backup of the claude.ai account copy; not copied into projects. |
 
 Skills are not modules. The site build doesn't publish them, and `tools/check-modules.mjs` ignores them.
 
