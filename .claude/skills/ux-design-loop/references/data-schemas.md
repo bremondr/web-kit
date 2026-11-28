@@ -23,9 +23,10 @@ All three templates take one JSON file. Common: `title`, `subtitle`, `lang` (`en
 ```
 Colors `c1`..`c8` (theme-aware). Parking area = `park` px below each tab's viewport height.
 
-Saved state (doc `wireframe/main`): `{ v: 2, tab, els: { <blockId>: { x, y, w, h, d, n, p?, pr? } }, phases: { <id>: { label, milestone } } }`
+Saved state (doc `wireframe/main`): `{ v: 2, tab, els: { <blockId>: { x, y, w, h, d, n, p?, pr? } }, phases: { <id>: { label, milestone } }, added?: [ { id, s, title, tag, phase, desc, q, pre, g } ] }`
 - `d`: `u` undecided, `k` keep, `l` later, `m` maybe, `x` drop; `n`: note; `p`: phase id override (absent = block's own `phase`); `pr`: `[x,y,w,h]` position before parking.
 - Parked = `y + h/2 >= tab viewport height`.
+- `added`: elements the user created with **Add element** (`id` is `new-<n>`, `s` the tab id, `pre` one of `blank button form table list card text`, `g` `[x, y, w, h]`). They also have an `els` entry.
 
 Snapshots doc `wireframe/snapshots`: `{ v: 1, list: [ { name, at, els, phases } ] }` (max 20).
 

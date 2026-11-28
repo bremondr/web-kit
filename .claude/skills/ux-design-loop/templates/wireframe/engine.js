@@ -9,6 +9,8 @@
       park: "Park outside the plan", unpark: "Return to plan", keys: "Keys on a selected block: arrows move (Shift for a bigger step), k keep, l later, m maybe, x drop, p park.",
       outside: "Outside the plan", decisions: "Decisions on this screen", phases: "Phases and milestones", milestone: "Milestone / tracker label", snapshots: "Snapshots", snapName: "Snapshot name",
       snapSave: "Save snapshot", snapRestore: "Restore", snapNone: "No snapshots yet", snapRestoreConfirm: "Restore this snapshot? Click again", legendHint: "Click the badge in a block header to cycle the decision.",
+      addEl: "Add element", addType: "Type", addTitle: "Title", addTag: "Tag (optional)", addDesc: "Description (optional)", addQ: "Question to decide (optional)", addBtn: "Add to this screen", addDefault: "New element",
+      pre: { blank: "Blank block", button: "Button", form: "Form", table: "Table", list: "List", card: "Card", text: "Text" }, removeEl: "Delete this element", removeConfirm: "Click again to delete", addedMark: "added in the page",
       kinds: { page: "page", modal: "modal", drawer: "drawer", state: "state" }, trigger: "Opened by", laterHint: "Later: the prototype shows an empty placeholder of this size.",
       dec: { u: "Undecided", k: "Keep", l: "Later", m: "Maybe", x: "Drop" }, badge: { u: "?", k: "keep", l: "later", m: "maybe", x: "drop" }, inPhase: "in", counted: "kept + later per phase"
     },
@@ -19,6 +21,8 @@
       park: "Odložit mimo plán", unpark: "Vrátit do plánu", keys: "Klávesy na vybraném bloku: šipky posouvají (Shift = větší krok), k ponechat, l později, m možná, x vyřadit, p odložit.",
       outside: "Mimo plán", decisions: "Rozhodnutí na této obrazovce", phases: "Fáze a milníky", milestone: "Milník / štítek v trackeru", snapshots: "Snímky", snapName: "Název snímku",
       snapSave: "Uložit snímek", snapRestore: "Obnovit", snapNone: "Zatím žádné snímky", snapRestoreConfirm: "Obnovit tento snímek? Klikněte znovu", legendHint: "Kliknutím na štítek v záhlaví bloku přepnete rozhodnutí.",
+      addEl: "Přidat prvek", addType: "Typ", addTitle: "Název", addTag: "Štítek (volitelné)", addDesc: "Popis (volitelné)", addQ: "Otázka k rozhodnutí (volitelné)", addBtn: "Přidat na tuto obrazovku", addDefault: "Nový prvek",
+      pre: { blank: "Prázdný blok", button: "Tlačítko", form: "Formulář", table: "Tabulka", list: "Seznam", card: "Karta", text: "Text" }, removeEl: "Smazat tento prvek", removeConfirm: "Klikněte znovu pro smazání", addedMark: "přidáno na stránce",
       kinds: { page: "stránka", modal: "modál", drawer: "panel", state: "stav" }, trigger: "Otevírá", laterHint: "Později: prototyp ukáže prázdný zástupný blok této velikosti.",
       dec: { u: "Nerozhodnuto", k: "Ponechat", l: "Později", m: "Možná", x: "Vyřadit" }, badge: { u: "?", k: "ponech", l: "později", m: "možná", x: "vyřaď" }, inPhase: "ve fázi", counted: "ponechat + později podle fáze"
     }
@@ -39,9 +43,31 @@
   var tabById = {}, E = [], byId = {};
   TABS.forEach(function (t) { tabById[t.id] = t; t.blocks.forEach(function (b) { b.s = t.id; E.push(b); byId[b.id] = b; }); });
 
-  var state = { v: 2, tab: TABS[0] && TABS[0].id, els: {}, phases: {} };
+  var state = { v: 2, tab: TABS[0] && TABS[0].id, els: {}, phases: {}, added: [] };
   var selected = {}; TABS.forEach(function (t) { selected[t.id] = t.blocks[0] && t.blocks[0].id; });
   var dragging = false;
+
+  // Elements the user adds in the page. Only {id, s, title, tag, phase, desc, q, pre, g} is saved; the body is rebuilt from the preset.
+  var PRESETS = {
+    blank: { w: 240, h: 100 }, button: { w: 160, h: 70 }, form: { w: 300, h: 180 }, table: { w: 400, h: 160 }, list: { w: 260, h: 140 }, card: { w: 240, h: 120 }, text: { w: 300, h: 100 }
+  };
+  function esc(v) { return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function repeat(str, n) { return new Array(n + 1).join(str); }
+  function presetHtml(pre, title, desc) {
+    var lines = '<div class="ln"></div><div class="ln m"></div><div class="ln s"></div>';
+    if (pre === "button") return '<div><span class="btnlike">' + esc(title) + "</span></div>";
+    if (pre === "form") return repeat('<div class="card"><div class="ln s"></div></div>', 3) + '<div><span class="btnlike">' + esc(title) + "</span></div>";
+    if (pre === "table") return '<div class="row"><div class="ln" style="flex:1"></div><div class="ln" style="flex:1"></div><div class="ln" style="flex:1"></div></div>' + repeat('<div class="card row"><div class="ln" style="flex:1"></div><div class="ln" style="flex:1"></div><div class="ln" style="flex:1"></div></div>', 3);
+    if (pre === "list") return repeat('<div class="row"><span class="dotc"></span><div class="ln m"></div></div>', 4);
+    if (pre === "card") return '<div class="card">' + lines + "</div>";
+    if (pre === "text") return lines;
+    return desc ? '<div class="q">' + esc(desc) + "</div>" : "";
+  }
+  function cleanAdded(a) {
+    if (!a || typeof a.id !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(a.id) || !tabById[a.s] || !Array.isArray(a.g)) return null;
+    var pre = PRESETS[a.pre] ? a.pre : "blank", g = a.g.map(function (n) { return +n || 0; });
+    return { id: a.id, s: a.s, title: String(a.title || "").slice(0, 80), tag: String(a.tag || "").slice(0, 24), phase: typeof a.phase === "string" ? a.phase : "", desc: String(a.desc || "").slice(0, 400), q: String(a.q || "").slice(0, 200), pre: pre, g: [g[0], g[1], Math.max(MIN_W, g[2]), Math.max(MIN_H, g[3])] };
+  }
 
   function phaseOf(id) { var s = state.els[id]; var p = s && s.p != null ? s.p : byId[id].phase; return p || ""; }
   function phLabel(id) { var p = phaseById[id]; return p ? ((state.phases[id] && state.phases[id].label) || p.label) : T.noPhase; }
@@ -60,8 +86,8 @@
   function cur() { return selected[state.tab]; }
   function tabNow() { return tabById[state.tab]; }
 
-  function parkSlot(id, w, h) {
-    var t = dim(id);
+  function parkSlot(id, w, h, tab) {
+    var t = tab || dim(id);
     var others = E.filter(function (e) { return e.id !== id && e.s === t.id && isParked(e.id, state.els[e.id]); }).map(function (e) { return state.els[e.id]; });
     for (var y = t.VH + 20; y + h <= t.H - 10; y += 20)
       for (var x = 20; x + w <= t.W - 10; x += 20) {
@@ -81,24 +107,26 @@
     delete s.pr; selected[byId[id].s] = id; paint(); scheduleSave();
   }
 
+  function makeNode(e) {
+    var b = el("div", "blk"); b.tabIndex = 0;
+    var h = el("div", "bh"); h.appendChild(el("span", "t", e.title));
+    if (e.tag) h.appendChild(el("span", "tag", e.tag));
+    var badge = el("button", "badge", "?"); badge.type = "button"; badge.setAttribute("aria-label", T.selected + ": " + e.title); h.appendChild(badge);
+    var body = el("div", "bb"); body.innerHTML = e.html || "";
+    var rz = el("div", "rz"); rz.setAttribute("aria-hidden", "true");
+    b.appendChild(h); b.appendChild(body); b.appendChild(rz); stage.appendChild(b); nodes[e.id] = { b: b, badge: badge, h: h };
+    badge.addEventListener("click", function (ev) { ev.stopPropagation(); var d = state.els[e.id].d; setDecision(e.id, DEC_ORDER[(DEC_ORDER.indexOf(d) + 1) % DEC_ORDER.length]); });
+    badge.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
+    b.addEventListener("pointerdown", function (ev) { if (ev.target === rz) startResize(ev, e.id); else startDrag(ev, e.id); });
+    b.addEventListener("keydown", function (ev) { onKey(ev, e.id); });
+  }
+
   function build() {
     TABS.forEach(function (t) {
       var tray = el("div", "tray"); tray.dataset.tab = t.id; tray.style.top = t.VH + "px"; tray.style.width = t.W + "px"; tray.style.height = (t.H - t.VH) + "px";
       tray.appendChild(el("span", null, T.tray)); stage.appendChild(tray); t.tray = tray;
     });
-    E.forEach(function (e) {
-      var b = el("div", "blk"); b.tabIndex = 0;
-      var h = el("div", "bh"); h.appendChild(el("span", "t", e.title));
-      if (e.tag) h.appendChild(el("span", "tag", e.tag));
-      var badge = el("button", "badge", "?"); badge.type = "button"; badge.setAttribute("aria-label", T.selected + ": " + e.title); h.appendChild(badge);
-      var body = el("div", "bb"); body.innerHTML = e.html || "";
-      var rz = el("div", "rz"); rz.setAttribute("aria-hidden", "true");
-      b.appendChild(h); b.appendChild(body); b.appendChild(rz); stage.appendChild(b); nodes[e.id] = { b: b, badge: badge, h: h };
-      badge.addEventListener("click", function (ev) { ev.stopPropagation(); var d = state.els[e.id].d; setDecision(e.id, DEC_ORDER[(DEC_ORDER.indexOf(d) + 1) % DEC_ORDER.length]); });
-      badge.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
-      b.addEventListener("pointerdown", function (ev) { if (ev.target === rz) startResize(ev, e.id); else startDrag(ev, e.id); });
-      b.addEventListener("keydown", function (ev) { onKey(ev, e.id); });
-    });
+    E.forEach(makeNode);
     var tabs = $("tabs");
     TABS.forEach(function (t) {
       var b = el("button", "tab"); b.type = "button"; b.dataset.tab = t.id; b.appendChild(el("span", null, t.label));
@@ -113,7 +141,7 @@
       var s = state.els[e.id], n = nodes[e.id], vis = e.s === state.tab;
       n.b.hidden = !vis;
       n.b.style.left = s.x + "px"; n.b.style.top = s.y + "px"; n.b.style.width = s.w + "px"; n.b.style.height = s.h + "px";
-      n.b.className = "blk d-" + DEC_CLASS[s.d] + (isParked(e.id, s) ? " parked" : "") + (cur() === e.id ? " sel" : "") + (dragging === e.id ? " dragging" : "");
+      n.b.className = "blk d-" + DEC_CLASS[s.d] + (isParked(e.id, s) ? " parked" : "") + (e.added ? " added" : "") + (cur() === e.id ? " sel" : "") + (dragging === e.id ? " dragging" : "");
       n.badge.textContent = T.badge[s.d];
       var tag = n.h.querySelector(".tag"); if (tag) tag.className = "tag ph-" + phColor(e.id);
     });
@@ -164,6 +192,60 @@
   }
   function setDecision(id, d) { state.els[id].d = d; selected[byId[id].s] = id; paint(); scheduleSave(); }
 
+  function freeSpot(t, w, h) {
+    var used = E.filter(function (e) { return e.s === t.id && !isParked(e.id, state.els[e.id]); }).map(function (e) { return state.els[e.id]; });
+    for (var y = 20; y + h <= t.VH; y += 20)
+      for (var x = 20; x + w <= t.W; x += 20) {
+        var hit = used.some(function (o) { return x < o.x + o.w + 10 && x + w + 10 > o.x && y < o.y + o.h + 10 && y + h + 10 > o.y; });
+        if (!hit) return [x, y];
+      }
+    return parkSlot("", w, h, t);
+  }
+  function addBlock(spec) {
+    if (byId[spec.id]) return;
+    var e = { id: spec.id, s: spec.s, title: spec.title, tag: spec.tag, phase: spec.phase, desc: spec.desc, q: spec.q, html: presetHtml(spec.pre, spec.title, spec.desc), g: spec.g, added: true };
+    E.push(e); byId[e.id] = e; state.els[e.id] = { x: e.g[0], y: e.g[1], w: e.g[2], h: e.g[3], d: "u", n: "" }; makeNode(e);
+  }
+  function removeBlock(id) {
+    var e = byId[id]; if (!e || !e.added) return;
+    nodes[id].b.remove(); delete nodes[id]; delete byId[id]; delete state.els[id]; E.splice(E.indexOf(e), 1);
+    state.added = state.added.filter(function (a) { return a.id !== id; });
+    TABS.forEach(function (t) { if (selected[t.id] === id) { var f = E.filter(function (x) { return x.s === t.id; })[0]; selected[t.id] = f && f.id; } });
+  }
+  // Make the added blocks match a saved list. Ids that are now ordinary blocks of the data (Claude folded them in) are ignored.
+  function syncAdded(list) {
+    var keep = {};
+    list.forEach(function (a) { var c = cleanAdded(a); if (!c) return; keep[c.id] = 1; if (!byId[c.id]) addBlock(c); });
+    E.filter(function (e) { return e.added && !keep[e.id]; }).forEach(function (e) { removeBlock(e.id); });
+    state.added = list.map(cleanAdded).filter(function (a) { return a && byId[a.id] && byId[a.id].added; });
+  }
+  function newId() { var i = 1; while (byId["new-" + i]) i++; return "new-" + i; }
+  var addF = {};
+  function buildAddForm() {
+    var box = $("addform"); box.textContent = "";
+    function fld(label, node) { var f = el("label", "fld"); f.appendChild(el("span", null, label)); f.appendChild(node); box.appendChild(f); return node; }
+    addF.pre = fld(T.addType, el("select")); Object.keys(PRESETS).forEach(function (k) { var o = el("option", null, T.pre[k]); o.value = k; addF.pre.appendChild(o); });
+    addF.title = fld(T.addTitle, el("input")); addF.title.type = "text"; addF.title.maxLength = 80;
+    addF.tag = fld(T.addTag, el("input")); addF.tag.type = "text"; addF.tag.maxLength = 24;
+    if (PHASES.length) {
+      addF.phase = fld(T.phase, el("select")); var o0 = el("option", null, T.noPhase); o0.value = ""; addF.phase.appendChild(o0);
+      PHASES.forEach(function (p) { var o = el("option", null, p.label); o.value = p.id; addF.phase.appendChild(o); });
+    }
+    addF.desc = fld(T.addDesc, el("textarea")); addF.desc.maxLength = 400;
+    addF.q = fld(T.addQ, el("input")); addF.q.type = "text"; addF.q.maxLength = 200;
+    var bt = el("button", null, T.addBtn); bt.type = "button"; bt.addEventListener("click", submitAdd); box.appendChild(bt);
+  }
+  function submitAdd() {
+    var t = tabNow(); if (!t) return;
+    var pre = addF.pre.value, size = PRESETS[pre], title = addF.title.value.trim() || (pre === "blank" ? T.addDefault : T.pre[pre]);
+    var w = Math.min(size.w, t.W - 20), h = size.h, pos = freeSpot(t, w, h);
+    var spec = { id: newId(), s: t.id, title: title, tag: addF.tag.value.trim(), phase: addF.phase ? addF.phase.value : "", desc: addF.desc.value.trim(), q: addF.q.value.trim(), pre: pre, g: [pos[0], pos[1], w, h] };
+    var c = cleanAdded(spec); addBlock(c); state.added.push(c); selected[t.id] = c.id;
+    addF.title.value = ""; addF.tag.value = ""; addF.desc.value = ""; addF.q.value = "";
+    paint(); scheduleSave();
+  }
+
+  var armedRemove = null;
   function renderCtx() {
     var box = $("ctx"), t = tabNow(); box.textContent = "";
     var items = t.context.slice();
@@ -177,6 +259,7 @@
     var e = byId[id], s = state.els[id];
     box.appendChild(el("h2", null, T.selected)); box.appendChild(el("h3", null, e.title));
     var meta = el("div", "meta"); if (e.tag) meta.appendChild(el("span", "tag ph-" + phColor(id), e.tag)); box.appendChild(meta);
+    if (e.added) meta.appendChild(el("span", "tag", "+ " + T.addedMark));
     if (e.desc) box.appendChild(el("p", "muted", e.desc));
     if (e.q) box.appendChild(el("div", "question", T.toDecide + e.q));
     var dec = el("div", "dec");
@@ -194,6 +277,11 @@
     }
     var pk = el("button", null, isParked(id, s) ? T.unpark : T.park); pk.type = "button";
     pk.addEventListener("click", function () { if (isParked(id, state.els[id])) unpark(id); else park(id); }); box.appendChild(pk);
+    if (e.added) {
+      var rm = el("button", null, armedRemove === id ? T.removeConfirm : T.removeEl); rm.type = "button";
+      rm.addEventListener("click", function () { if (armedRemove !== id) { armedRemove = id; rm.textContent = T.removeConfirm; return; } armedRemove = null; removeBlock(id); paint(); scheduleSave(); });
+      box.appendChild(rm);
+    }
     var ta = el("textarea"); ta.placeholder = T.note; ta.value = s.n; ta.setAttribute("aria-label", T.note + ": " + e.title);
     ta.addEventListener("input", function () { state.els[id].n = ta.value; scheduleSave(); }); box.appendChild(ta);
     box.appendChild(el("p", "muted", T.keys));
@@ -256,7 +344,7 @@
   var STORE = (D.storage && D.storage.doc) || "wireframe/main";
   var LS = "uxl-wf-" + STORE;
   var ref = null, lastJson = "", saveTimer = null, saving = false, dirty = false, loaded = false;
-  function serialize() { return JSON.stringify({ v: 2, tab: state.tab, els: state.els, phases: state.phases }); }
+  function serialize() { return JSON.stringify({ v: 2, tab: state.tab, els: state.els, phases: state.phases, added: state.added }); }
   function setStatus(t) { statusEl.textContent = t; }
   function scheduleSave() {
     try { localStorage.setItem(LS, serialize()); } catch (e) {}
@@ -272,6 +360,7 @@
   function apply(data) {
     if (!data || !data.els) return;
     if (data.tab && tabById[data.tab]) state.tab = data.tab;
+    if (Array.isArray(data.added)) syncAdded(data.added);
     E.forEach(function (e) {
       var s = data.els[e.id]; if (!s) return; var c = state.els[e.id], t = dim(e.id);
       c.w = clamp(+s.w || MIN_W, MIN_W, t.W); c.h = clamp(+s.h || MIN_H, MIN_H, t.H);
@@ -297,7 +386,7 @@
   document.title = D.title || document.title;
   $("title").textContent = D.title || ""; $("subtitle").textContent = D.subtitle || "";
   $("legend").textContent = T.legendHint;
-  $("t-decisions").textContent = T.decisions; $("t-phases").textContent = T.phases; $("t-snaps").textContent = T.snapshots;
+  $("t-add").textContent = T.addEl; buildAddForm(); $("t-decisions").textContent = T.decisions; $("t-phases").textContent = T.phases; $("t-snaps").textContent = T.snapshots;
   $("snapname").placeholder = T.snapName; $("snapsave").textContent = T.snapSave; $("snapsave").addEventListener("click", saveSnapshot);
 
   build();

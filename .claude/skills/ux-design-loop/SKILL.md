@@ -31,7 +31,7 @@ Data: `templates/wireframe/`. One artifact, one **tab per screen/variant**:
 
 Block = `id` (stable, unique across tabs), `title`, `tag`, `phase`, `desc`, `q` (the decision question), `html` (mock body built from the helper classes in `templates/base.css`: `row ts q chip card ln ph btnlike`), `g: [x, y, w, h]` on a 10 px grid inside the viewport. Put open questions in `q`, not in prose. Existing UI the user already has: tag it so and keep it small; spend block area on what is new.
 
-Engine features (do not rewrite them): snap-to-grid drag and resize, parking area below the viewport (a block is parked when its centre is below the viewport height; that is *position only*), decision badge cycling `? → keep → later → maybe → drop` (keys k, l, m, x, p), inspector with question, phase dropdown, note; phases panel with editable label and tracker milestone; snapshots (named, restorable); per-tab context strip; UI texts in `en`/`cs`.
+Engine features (do not rewrite them): snap-to-grid drag and resize, parking area below the viewport (a block is parked when its centre is below the viewport height; that is *position only*), decision badge cycling `? → keep → later → maybe → drop` (keys k, l, m, x, p), inspector with question, phase dropdown, note; **Add element** panel (blank block or a preset: button, form, table, list, card, text) for blocks the user creates in the page, with delete for those; phases panel with editable label and tracker milestone; snapshots (named, restorable); per-tab context strip; UI texts in `en`/`cs`.
 
 Decision semantics:
 - **keep**: build it. **later**: space is reserved, the prototype shows an empty hatched placeholder of the same size, no inner UI. **maybe**: undecided, ask again. **drop**: exclude. **parked**: user does not want it on this screen (independent of decision).
@@ -47,6 +47,7 @@ When the user says they moved/decided things, **read before acting**: follow `re
 - Summarize what you read per tab (kept / later / maybe / dropped / parked, notes, phase changes) and **say how you interpreted it**.
 - Confirm which blocks the user means when words and data disagree (e.g. "block 5" while the screen has only 4 blocks, or the blocks were on another tab): check the saved decisions to resolve it, and state the assumption.
 - Change only what the user mentioned. Never merge, drop or move blocks they did not mention. Merging: give the merged block a new id, remove the old ids from the data; when ids vanish the engine ignores stale saved entries, but also rewrite the saved positions via ArtifactData so the user's layout of other blocks is kept. Restoring after a misread: re-add the block with its old id and saved geometry.
+- **Added elements** (`added` in the saved state, ids `new-1`, `new-2`, …, shown with a `+` in the header): treat them like the user's own blocks and list them in your summary. Keep them unless told otherwise. To make one a real block, add it to the data with a stable id (use the mock body the preset gave, or a better one), carry its saved geometry/decision/note over under the new id via `ArtifactData`, and remove its entry from `added`; an `added` entry whose id exists in the data is ignored.
 - Republish with the same file path/URL after editing the data (edit the JSON, rebuild, publish). Positions saved in the db survive republishes.
 
 ## Step 4 – Comments
