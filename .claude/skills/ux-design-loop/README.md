@@ -11,7 +11,8 @@ This file is for people. Claude reads [`SKILL.md`](SKILL.md) and the files in `r
 3. **Revisions**: tell Claude you have decided. It reads your saved state and changes only what you mentioned.
 4. **Comments** on the artifact: Claude edits, replies in the thread and leaves it open.
 5. **Prototype**: a clickable multi-page artifact built in a separate session from the blocks you kept. Controls that are not part of the app (screen switch, viewport, versions to compare, reset) sit in a dashed amber "Prototype only" bar above it, so you can always tell the prototype from its controls.
-6. **Issues** (optional): drafted from kept and later blocks, grouped by phase and milestone, created only after you confirm.
+6. **Version log**: each time you tell Claude to adjust according to comments, it adds an entry to a shareable doc: a screenshot with numbered pins and the comments and changes beside it, plus a plain screenshot for reuse.
+7. **Issues** (optional): drafted from kept and later blocks, grouped by phase and milestone, created only after you confirm.
 
 ## Installing
 
@@ -56,7 +57,8 @@ What the decisions mean:
 3. Claude summarizes what it read, says how it interpreted anything unclear, and changes only the blocks you named. Repeat as often as you like. Press **Save snapshot** before a big revision.
 4. Leave comments on the artifact when it is easier than typing; send the thread to Claude and it answers there.
 5. When the wireframe is settled, say so. Claude summarizes keep, later and dropped, asks for your OK, and starts the prototype session with a complete brief.
-6. If you want issues, ask. Claude shows the draft list first.
+6. Each adjust-by-comments round is added to the version log doc, with screenshots.
+7. If you want issues, ask. Claude shows the draft list first.
 
 ## Language
 
@@ -70,13 +72,16 @@ The artifact follows the language you write in. English and Czech are built in (
 | `templates/` | The three ready-made pages (`wireframe`, `workflow`, `prototype`), shared `base.css`, and `build.py`. Content is a JSON file; the page logic is not rewritten each time. |
 | `examples/` | Fictional room-booking data for each template. |
 | `references/` | Data formats, how saved state is read and written, how the prototype brief and comments are handled. |
-| `evals/evals.json` | Three test prompts for checking changes to the skill. |
+| `templates/shoot.mjs` | Takes the screenshots for the version log (Node and Playwright). |
+| `evals/evals.json` | Test prompts for checking changes to the skill. |
 
 To try a template by hand:
 
 ```sh
 python templates/build.py wireframe examples/wireframe.data.json wireframe.html
 ```
+
+To try the version-log screenshots on the same page: `node templates/shoot.mjs wireframe wireframe.html shots` (needs Playwright).
 
 Open `wireframe.html` in a browser to look at it. Saving to the shared database only works once Claude publishes it as an Artifact.
 
