@@ -69,6 +69,10 @@ cmd /c mklink /J "$HOME\.claude\skills\ux-design-loop" "C:\path\to\web-kit\.clau
 
 On macOS and Linux: `ln -s /path/to/web-kit/.claude/skills/ux-design-loop ~/.claude/skills/ux-design-loop`.
 
+### Your claude.ai account
+
+`ux-design-loop` is also uploaded to the owner's claude.ai account (Customize → Skills → Add → Upload a skill), so it works in chats outside this repository. That upload is a copy and doesn't update itself. **When a pull request changes `ux-design-loop`, say in it that the account copy needs a new upload**, and remind the owner after the merge: zip the `ux-design-loop` folder (with `SKILL.md` directly inside it) and upload it again, replacing the old one.
+
 ### New projects
 
 `tools/new-project.mjs` copies the skills listed in `SKILL_DIRS` into a new project (today only `localize`). A skill that isn't listed there is copied by hand, as above.
@@ -79,4 +83,4 @@ Put it in `.claude/skills/<name>/` with a `SKILL.md` whose frontmatter has `name
 
 ## Changing a skill
 
-The repository is the source; copies in projects and in `~/.claude/skills/` are made from it. Change the skill here: one issue and one pull request per change, as in the repository's `CLAUDE.md`. Tell Claude what you want in plain words, or edit the files yourself; a skill's own README says which file does what (for example [`ux-design-loop`](ux-design-loop/README.md#changing-it)). Merging a skill change releases nothing. Afterwards copy the skill again wherever you use it (see [Updating](#updating)). Don't edit a copy in a project or in your user folder and leave it there: the next copy from web-kit overwrites it.
+The repository is the source; copies in projects and in `~/.claude/skills/` are made from it. Change the skill here: one issue and one pull request per change, as in the repository's `CLAUDE.md`. Tell Claude what you want in plain words, or edit the files yourself; a skill's own README says which file does what (for example [`ux-design-loop`](ux-design-loop/README.md#changing-it)). Merging a skill change releases nothing. Afterwards copy the skill again wherever you use it (see [Updating](#updating)), and for `ux-design-loop` upload it again to the owner's claude.ai account (see [Your claude.ai account](#your-claudeai-account)). Don't edit a copy in a project or in your user folder and leave it there: the next copy from web-kit overwrites it.
